@@ -1,0 +1,6 @@
+# The installer is attached to a GitHub Release, not committed (GitHub's file limit is 100 MB).
+*.exe
+*.blockmap
+*.zip
+*.dmg
+.vercel

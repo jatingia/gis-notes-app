@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GIS Notes — Download</title>
+<link rel="icon" href="public/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#14285A; --navy-2:#0C1B42; --red:#C3352F; --red-2:#A12A25;
+  --ink:#0D1B2E; --muted:#5B6676; --line:#E3E7EF; --soft:#F5F7FA; --tint:#EEF1F6;
+  --green:#1F6B37; --green-bg:#EFF8F2; --amber-bg:#FFF8EB; --amber-line:#F2D9A6;
+  --app-bg:#F7F7F4; --app-line:#E8E8E3;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font-family:Poppins,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--navy);text-decoration:none}
+h1,h2,h3{color:var(--navy);font-weight:600;letter-spacing:-.035em;margin:0}
+.wrap{max-width:1140px;margin:0 auto;padding:0 clamp(16px,4vw,32px)}
+.eyebrow{font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+.h2{font-size:clamp(26px,3vw,38px);line-height:1.15;margin-top:12px;text-wrap:balance}
+.lead{color:var(--muted);font-size:16.5px;line-height:1.65;margin:14px 0 0;text-wrap:pretty}
+section{padding:clamp(56px,7vw,88px) 0 0}
+
+/* animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(3%,-2%,0) scale(1.05)}100%{transform:translate3d(-2%,2%,0) scale(1)}}
+@keyframes shimmer{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(195,53,47,.45)}50%{box-shadow:0 0 0 6px rgba(195,53,47,0)}}
+@keyframes stepIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:0}}
+@keyframes wave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.in{animation:fadeUp .8s cubic-bezier(.2,.7,.2,1) both}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}
+@supports (animation-timeline:view()){.reveal{animation:fadeUp linear both;animation-timeline:view();animation-range:entry 0% cover 22%}}
+.grad{background-size:200% auto;background-image:linear-gradient(90deg,#6E2442 0%,#A42C36 25%,#C3352F 50%,#A42C36 75%,#6E2442 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shimmer 6s linear infinite}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:10px;font-size:15px;font-weight:600;padding:14px 24px;border-radius:12px;transition:transform .2s,box-shadow .2s,background .2s,border-color .2s;cursor:pointer;border:0;font-family:inherit}
+.btn-primary{color:#fff;background:var(--navy);box-shadow:0 10px 24px -12px rgba(20,40,90,.6)}
+.btn-primary:hover{background:var(--navy-2);transform:translateY(-1px);box-shadow:0 14px 30px -12px rgba(20,40,90,.7)}
+.btn-ghost{color:var(--navy);background:#fff;border:1px solid #DDE2EA;padding:13px 22px}
+.btn-ghost:hover{border-color:var(--navy)}
+.btn-white{color:var(--navy);background:#fff}
+.btn-white:hover{background:#EEF1F6}
+.btn small{display:block;font-size:11.5px;font-weight:500;opacity:.75;line-height:1.2}
+.btn .lbl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.btn .arr{transition:transform .2s}.btn:hover .arr{transform:translateX(3px)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.86);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;color:var(--navy);font-size:16px}
+.brand img{height:30px;width:auto}
+.nav-links{display:flex;gap:28px;font-size:14px}
+.nav-links a{color:#3B4760}.nav-links a:hover{color:var(--navy)}
+.nav .btn{padding:9px 16px;font-size:14px;border-radius:10px}
+
+/* hero */
+.hero{position:relative;isolation:isolate;overflow:hidden;text-align:center;padding-top:clamp(40px,6vw,72px)}
+.hero::before{content:'';position:absolute;z-index:-1;inset:-14% -6% -8% -6%;background:radial-gradient(900px 420px at 50% -10%,rgba(47,91,211,.09),transparent 60%),radial-gradient(520px 280px at 88% 0%,rgba(195,53,47,.05),transparent 68%);animation:drift 20s ease-in-out infinite alternate}
+.pill{display:inline-flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500;color:#3B4760;background:#fff;border:1px solid var(--line);padding:6px 14px 6px 6px;border-radius:999px;box-shadow:0 1px 2px rgba(15,27,51,.04)}
+.pill .new{font-size:11px;font-weight:700;letter-spacing:.08em;color:#fff;background:var(--red);padding:3px 9px;border-radius:999px;animation:pulseDot 2s ease-in-out infinite}
+.hero h1{font-size:clamp(36px,5.2vw,62px);line-height:1.06;margin:22px auto 0;max-width:920px;text-wrap:balance}
+.hero .lead{max-width:690px;margin:18px auto 0;font-size:17.5px}
+.cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+.meta{margin-top:14px;font-size:13px;color:var(--muted);display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap}
+.meta span{display:inline-flex;align-items:center;gap:6px}
+.meta svg{color:var(--green)}
+
+/* mode switch above the mockup */
+.modes{display:inline-flex;gap:4px;margin:clamp(40px,5vw,56px) auto 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px;box-shadow:0 8px 24px -16px rgba(20,40,90,.35)}
+.mode{font-family:inherit;border:0;background:transparent;cursor:pointer;padding:10px 18px;border-radius:10px;display:flex;align-items:center;gap:10px;text-align:left;color:#3B4760;transition:background .2s,color .2s}
+.mode b{display:block;font-size:14px;font-weight:600}
+.mode small{display:block;font-size:11.5px;color:var(--muted);font-weight:400}
+.mode .mi{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--tint);color:var(--navy);flex:none}
+.mode[aria-selected=true]{background:var(--navy);color:#fff}
+.mode[aria-selected=true] small{color:#B6C2DC}
+.mode[aria-selected=true] .mi{background:rgba(255,255,255,.14);color:#fff}
+
+/* app mockup */
+.shot{margin:18px auto 0;max-width:1080px;border-radius:16px;border:1px solid #DCE1EA;background:var(--app-bg);box-shadow:0 40px 80px -40px rgba(20,40,90,.45),0 2px 6px rgba(15,27,51,.05);overflow:hidden;text-align:left}
+.titlebar{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#fff;border-bottom:1px solid #ECEEF2;font-size:11.5px;color:#334}
+.titlebar .tb-l{display:flex;align-items:center;gap:7px}
+.titlebar .tb-l img{height:14px}
+.titlebar .ctrls{display:flex;gap:18px;color:#667;font-size:12px}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);height:520px}
+.side{border-right:1px solid var(--app-line);padding:14px 10px;display:flex;flex-direction:column;gap:10px;background:var(--app-bg)}
+.side .hd{display:flex;align-items:center;gap:8px;font-weight:600;font-size:13.5px;color:var(--ink);padding:0 4px}
+.side .hd img{height:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#ECECE7;border-radius:9px;padding:3px;font-size:11.5px}
+.seg button{font-family:inherit;font-size:11.5px;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px;border-radius:7px;color:#667}
+.seg button.on{background:#fff;color:var(--navy);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.navitem{background:#E8EDF8;border-radius:8px;padding:8px 10px;font-size:12px;font-weight:600;color:var(--navy)}
+.side .rec{font-size:10.5px;color:#889;margin:6px 4px 0}
+.side .item{font-size:11.5px;color:#334;padding:6px 6px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .item.on{background:#ECECE7}
+.side .status{margin-top:auto;font-size:10.5px;color:#556;display:flex;align-items:center;gap:6px;padding:0 4px}
+.side .status i{width:6px;height:6px;border-radius:50%;background:#22A06B}
+.side .user{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--app-line);border-radius:10px;padding:8px}
+.av{width:26px;height:26px;border-radius:50%;background:#E8EDF8;color:var(--navy);font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.side .user b{font-size:11px;display:block}.side .user small{font-size:10px;color:#889}
+.only-notes,.only-code{display:none}
+.app[data-mode=notes] .only-notes{display:block}
+.app[data-mode=code] .only-code{display:block}
+.screen{display:none;min-width:0;animation:screenIn .4s ease both}
+.app[data-mode=notes] .s-notes{display:flex}
+.app[data-mode=code] .s-code{display:grid}
+
+/* notes screen */
+.s-notes{flex-direction:column;padding:22px 28px;gap:14px;position:relative;overflow:hidden}
+.n-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.n-top h4{margin:0;font-size:22px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.n-top p{margin:2px 0 0;font-size:11.5px;color:#667}
+.n-new{font-size:11.5px;font-weight:600;color:#fff;background:var(--navy);border-radius:8px;padding:8px 12px;white-space:nowrap}
+.n-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E3E3DD;border-radius:9px;padding:8px 12px;font-size:11.5px;color:#99A;max-width:330px}
+.n-filters{display:flex;gap:6px;flex-wrap:wrap}
+.n-filters span{font-size:10.8px;border:1px solid #E3E3DD;background:#fff;border-radius:999px;padding:4px 10px;color:#445}
+.n-filters .on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.n-filters .off{background:#F0FAF4;border-color:#CDE7D5;color:var(--green)}
+.n-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ncard{background:#fff;border:1px solid #E6E6E0;border-radius:11px;padding:12px 13px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ncard .kind{align-self:flex-end;font-size:10px;color:#2F5BD3;display:flex;align-items:center;gap:4px}
+.ncard .kind.txt{color:#889}
+.ncard .kind i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.ncard b{font-size:12px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ncard p{margin:0;font-size:10.8px;color:#667;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ncard .foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #EFEFEA;padding-top:7px;margin-top:2px;font-size:10px;color:#889;gap:6px}
+.ncard .tags{display:flex;gap:4px;overflow:hidden}
+.ncard .tags span{font-size:9.8px;color:var(--navy);background:var(--tint);border-radius:5px;padding:1px 6px;white-space:nowrap}
+.ncard .co{font-size:9.8px;color:#9A5B13;background:#FFF4E8;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.recbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:999px;padding:8px 10px 8px 14px;font-size:11.5px;box-shadow:0 16px 30px -14px rgba(13,27,46,.6);white-space:nowrap}
+.recbar .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulseDot 1.6s ease-in-out infinite}
+.recbar .wv{display:flex;align-items:center;gap:2px;height:16px}
+.recbar .wv i{width:2.5px;height:100%;background:#9FB4E8;border-radius:2px;animation:wave 1s ease-in-out infinite}
+.recbar .wv i:nth-child(2n){animation-delay:-.3s}.recbar .wv i:nth-child(3n){animation-delay:-.6s}.recbar .wv i:nth-child(5n){animation-delay:-.15s}
+.recbar .tm{font-family:"Geist Mono",monospace;color:#B6C2DC}
+.recbar .stop{background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-weight:600}
+
+/* code screen */
+.s-code{grid-template-columns:minmax(0,1fr) 250px;min-width:0}
+.chat{display:flex;flex-direction:column;min-width:0}
+.chat-top{display:flex;justify-content:space-between;align-items:center;padding:10px 18px;font-size:12px;color:#556;border-bottom:1px solid #ECECE7;gap:8px}
+.chat-top b{color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cost{font-size:11px;color:#667;background:#fff;border:1px solid #E6E6E0;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.msgs{flex:1;overflow:hidden;padding:16px 22px;display:flex;flex-direction:column;gap:10px}
+.bubble{align-self:flex-end;max-width:78%;background:#DCEBFF;color:#13213A;font-size:12.5px;line-height:1.5;padding:9px 12px;border-radius:12px 12px 4px 12px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.st{display:flex;align-items:center;gap:8px;font-size:11.8px;color:#3B4760;background:#fff;border:1px solid var(--app-line);border-radius:8px;padding:7px 10px;min-width:0}
+.st .ic{width:16px;height:16px;border-radius:50%;background:var(--green-bg);color:var(--green);display:flex;align-items:center;justify-content:center;flex:none}
+.st code{font-family:"Geist Mono",monospace;font-size:11px;color:var(--ink);background:var(--soft);padding:1px 5px;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.st .t{color:#889;margin-left:auto;font-size:10.5px;flex:none}
+.approve{background:var(--amber-bg);border:1px solid var(--amber-line);border-radius:10px;padding:10px 12px;font-size:11.8px;color:#5A4210}
+.approve b{color:#3E2D08;font-weight:600}
+.approve .row{display:flex;gap:6px;margin-top:8px}
+.approve .row span{font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid #DCCFAF;background:#fff;color:#3E2D08}
+.approve .row .ok{background:#0F766E;border-color:#0F766E;color:#fff}
+.answer{font-size:12.5px;line-height:1.6;color:#1F2937}
+.answer .file{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:11.5px;background:#fff;border:1px solid #E3E3DD;border-radius:8px;padding:5px 9px;color:var(--navy);font-weight:500}
+/* steps appear one by one each time the Code screen opens */
+.app[data-mode=code] .seq{animation:stepIn .45s ease both}
+.app[data-mode=code] .seq:nth-of-type(1){animation-delay:.3s}
+.seq.a1{animation-delay:.3s !important}.seq.a2{animation-delay:.9s !important}.seq.a3{animation-delay:1.5s !important}.seq.a4{animation-delay:2.2s !important}.seq.a5{animation-delay:3.1s !important}
+.composer{margin:0 18px 14px;background:#fff;border:1px solid #E3E3DD;border-radius:14px;padding:10px 12px;box-shadow:0 2px 8px rgba(0,0,0,.03)}
+.composer .ph{font-size:12px;color:#99A}
+.composer .ph::after{content:'|';margin-left:2px;color:var(--navy);animation:blink 1s step-end infinite}
+.composer .bar{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:10.8px;color:#556}
+.composer .bar span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.composer .send{margin-left:auto;width:24px;height:24px;border-radius:7px;background:var(--navy);color:#fff;display:flex !important;align-items:center;justify-content:center}
+.files{border-left:1px solid var(--app-line);background:#fff;padding:12px;font-size:11.5px;overflow:hidden}
+.files .fh{display:flex;justify-content:space-between;font-weight:600;font-size:12.5px;color:var(--ink);margin-bottom:12px}
+.files .lab{font-size:10.5px;color:#889;margin-bottom:8px}
+.f{display:flex;align-items:center;gap:7px;padding:5px 4px;color:#334;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:6px}
+.f svg{flex:none;color:#889}
+.f.new{background:var(--green-bg);color:var(--green);font-weight:500}
+.f.new svg{color:var(--green)}
+.f .nm{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.f .badge{margin-left:auto;font-size:9.5px;font-weight:700;background:var(--green);color:#fff;border-radius:4px;padding:1px 5px}
+
+/* one app, two tabs */
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:36px;position:relative}
+.dcard{border:1px solid var(--line);border-radius:18px;padding:28px 28px 26px;background:#fff;transition:transform .25s,box-shadow .25s,border-color .25s}
+.dcard:hover{transform:translateY(-3px);border-color:#C9D1DE;box-shadow:0 22px 44px -30px rgba(20,40,90,.45)}
+.dcard .top{display:flex;align-items:center;gap:12px}
+.dcard .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.dcard h3{font-size:20px;letter-spacing:-.02em}
+.dcard .sub{font-size:13px;color:var(--muted);margin-top:1px}
+.dcard ul{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:11px}
+.dcard li{display:flex;gap:10px;font-size:14px;line-height:1.5;color:#2B3650}
+.dcard li svg{flex:none;margin-top:3px}
+.dcard.notes{background:linear-gradient(180deg,#F5F8FF,#fff 55%)}
+.dcard.code{background:linear-gradient(180deg,#FFF6F5,#fff 55%)}
+.joint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 10px 24px -14px rgba(20,40,90,.45);white-space:nowrap;display:flex;align-items:center;gap:6px}
+
+/* providers */
+.prov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:36px}
+.pcard{border:1px solid var(--line);border-radius:16px;padding:22px 20px;background:#fff;transition:transform .25s,box-shadow .25s,border-color .25s;display:flex;flex-direction:column}
+.pcard:hover{transform:translateY(-3px);border-color:#C9D1DE;box-shadow:0 22px 44px -30px rgba(20,40,90,.45)}
+.pcard .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.pcard h3{font-size:17px;letter-spacing:-.02em}
+.pcard p{font-size:13.5px;color:var(--muted);line-height:1.55;margin:8px 0 14px}
+.pcard .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto}
+.chip{font-size:11.5px;font-weight:600;color:var(--muted);background:var(--soft);border:1px solid #EAEDF2;padding:4px 9px;border-radius:7px}
+.pcard.local{background:linear-gradient(180deg,#F3FAF5,#fff 60%);border-color:#CDE7D5}
+.pcard.local .flag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--green);background:#fff;border:1px solid #CDE7D5;padding:3px 8px;border-radius:999px;margin-bottom:12px}
+.privacy{margin-top:18px;display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:16px 20px;background:var(--soft);font-size:14px;color:#3B4760;line-height:1.55}
+.privacy svg{flex:none;color:var(--navy)}
+.privacy b{color:var(--ink);font-weight:600}
+
+/* use cases */
+.uc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px;margin-top:36px;align-items:stretch}
+.uc-tabs{display:flex;flex-direction:column;gap:8px}
+.uc-tab{text-align:left;font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}
+.uc-tab b{display:block;font-size:15px;font-weight:600;color:var(--navy)}
+.uc-tab span{display:block;font-size:13px;color:var(--muted);margin-top:3px;line-height:1.5}
+.uc-tab:hover{border-color:#C9D1DE}
+.uc-tab[aria-selected=true]{border-color:var(--navy);box-shadow:0 18px 40px -28px rgba(20,40,90,.5);background:linear-gradient(90deg,#F4F6FB,#fff)}
+.uc-panel{border-radius:18px;background:var(--navy);color:#DDE4F2;padding:26px;display:flex;flex-direction:column;gap:16px;position:relative;overflow:hidden}
+.uc-panel::after{content:'';position:absolute;right:-120px;top:-120px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(195,53,47,.35),transparent 70%)}
+.uc-panel .k{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#93A3C7}
+.uc-prompt{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:14px 16px;font-size:14.5px;line-height:1.55;color:#fff}
+.uc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:13.5px}
+.uc-list li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.uc-list svg{flex:none;margin-top:3px;color:#7FD19B}
+.uc-out{display:flex;flex-wrap:wrap;gap:8px;position:relative;z-index:1}
+.uc-out span{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;background:#fff;color:var(--navy);border-radius:8px;padding:6px 10px;font-weight:500}
+.ext{font-size:10px;font-weight:700;border-radius:4px;padding:1px 5px;color:#fff}
+.x-xlsx{background:#1F6B37}.x-pptx{background:#C4521F}.x-docx{background:#2F5BD3}.x-md{background:#5B6676}.x-csv{background:#0F766E}.x-m4a{background:#6A3FB5}
+
+/* make it yours: skills, commands, MCP */
+.ext3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:36px}
+.xcard{border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;flex-direction:column;overflow:hidden;transition:transform .25s,box-shadow .25s,border-color .25s}
+.xcard:hover{transform:translateY(-3px);border-color:#C9D1DE;box-shadow:0 22px 44px -30px rgba(20,40,90,.45)}
+.xcard .ui{background:var(--app-bg);border-bottom:1px solid var(--line);padding:18px;min-height:196px;display:flex;flex-direction:column;justify-content:center}
+.xcard .body{padding:20px 22px 22px}
+.xcard h3{font-size:17px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.xcard p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:8px 0 0}
+.xcard .say{margin-top:12px;font-size:12.5px;color:var(--navy);background:var(--tint);border-radius:9px;padding:8px 11px;line-height:1.5}
+.mini{background:#fff;border:1px solid #E6E6E0;border-radius:11px;box-shadow:0 8px 20px -16px rgba(20,40,90,.4);font-size:11.5px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1px solid #EFEFEA}
+.mrow:first-child{border-top:0}
+.mrow .nm{flex:1;min-width:0}
+.mrow b{display:block;font-weight:600;color:var(--ink);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrow small{display:block;color:#889;font-size:10.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mhead{font-size:10.3px;font-weight:600;color:#667;background:#FAFAF8;padding:7px 12px;border-bottom:1px solid #EFEFEA;display:flex;justify-content:space-between}
+.tg{width:28px;height:16px;border-radius:999px;background:var(--navy);position:relative;flex:none}
+.tg::after{content:'';position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.tg.off{background:#D5D8DE}.tg.off::after{right:auto;left:2px}
+.pill3{display:flex;background:#F0F1F4;border-radius:7px;padding:2px;flex:none}
+.pill3 span{font-size:9.8px;font-weight:600;padding:3px 7px;border-radius:5px;color:#778}
+.pill3 .on{background:#fff;color:var(--navy);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.slash{font-family:"Geist Mono",monospace;font-size:11.5px;color:var(--ink);padding:9px 12px;border-bottom:1px solid #EFEFEA}
+.slash::after{content:'|';color:var(--navy);animation:blink 1s step-end infinite}
+.cmd{display:flex;gap:10px;align-items:center;padding:7px 12px;min-width:0}
+.cmd code{font-family:"Geist Mono",monospace;font-size:11px;color:var(--navy);font-weight:500;flex:none}
+.cmd .d{flex:1;min-width:0;color:#778;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmd.hl{background:#EEF1F6}
+.src{font-size:9.5px;font-weight:700;letter-spacing:.04em;border-radius:4px;padding:1px 5px;margin-left:auto;flex:none}
+.src.you{background:#FFF4E8;color:#9A5B13}.src.sk{background:#EEF3FE;color:#2F5BD3}.src.bi{background:#F0F1F4;color:#667}
+.also{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--soft)}
+.al{padding:18px 20px;border-left:1px solid var(--line)}
+.al:first-child{border-left:0}
+.al b{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:var(--navy)}
+.al p{margin:5px 0 0;font-size:12.8px;color:var(--muted);line-height:1.55}
+.soon{font-size:9.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red);background:#FDF2F1;border:1px solid #F5D3D0;border-radius:999px;padding:1px 7px}
+@media (max-width:1000px){.ext3{grid-template-columns:1fr 1fr}.ext3 .xcard:last-child{grid-column:1/-1}.also{grid-template-columns:1fr 1fr}.al:nth-child(3){border-left:0}.al:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:640px){.ext3{grid-template-columns:1fr}.also{grid-template-columns:1fr}.al{border-left:0 !important;border-top:1px solid var(--line)}.al:first-child{border-top:0}}
+
+/* download band */
+.dl{margin-top:clamp(56px,7vw,88px);background:var(--navy);color:#DDE4F2;position:relative;overflow:hidden}
+.dl::before{content:'';position:absolute;inset:0;background:radial-gradient(700px 300px at 15% 0%,rgba(47,91,211,.35),transparent 60%),radial-gradient(500px 260px at 95% 100%,rgba(195,53,47,.3),transparent 65%)}
+.dl .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;padding-top:64px;padding-bottom:64px;align-items:start}
+.dl h2{color:#fff;font-size:clamp(28px,3.2vw,40px);line-height:1.12}
+.dl .lead{color:#B6C2DC}
+.dl .cta-row{justify-content:flex-start}
+.osrow{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;font-size:12.5px;color:#93A3C7}
+.osrow span{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px}
+.steps3{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:12px;counter-reset:s}
+.steps3 li{display:flex;gap:12px;font-size:14px;color:#DDE4F2;line-height:1.5}
+.steps3 li::before{counter-increment:s;content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.faq details{border-bottom:1px solid rgba(255,255,255,.14);padding:16px 0}
+.faq details:first-of-type{padding-top:0}
+.faq summary{list-style:none;cursor:pointer;font-weight:600;color:#fff;font-size:15px;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:'+';font-weight:400;font-size:20px;line-height:1;color:#93A3C7;transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq p{margin:10px 0 0;font-size:14px;line-height:1.6;color:#B6C2DC}
+.faq-h{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#93A3C7;margin-bottom:18px}
+
+footer{padding:26px 0;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer .brand img{height:24px}
+footer nav{display:flex;gap:20px}
+footer nav a{color:var(--muted)}footer nav a:hover{color:var(--navy)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;padding:10px 16px;border-radius:10px;transition:opacity .2s,transform .2s;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1000px){
+  .app{grid-template-columns:170px minmax(0,1fr)}
+  .s-code{grid-template-columns:minmax(0,1fr)}
+  .files{display:none}
+  .n-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .prov{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:820px){
+  .nav-links{display:none}
+  .uc,.duo{grid-template-columns:1fr}
+  .joint{position:static;transform:none;justify-self:center;order:1}
+  .duo .notes{order:0}.duo .code{order:2}
+  .dl .wrap{grid-template-columns:1fr;gap:40px}
+}
+@media (max-width:640px){
+  .app{grid-template-columns:1fr;height:480px}
+  .side{display:none}
+  .s-notes{padding:16px}
+  .n-grid{grid-template-columns:1fr 1fr}
+  .n-grid .ncard:nth-child(n+5){display:none}
+  .msgs{padding:14px}
+  .composer{margin:0 12px 12px}
+  .hide-sm{display:none !important}
+  .prov{grid-template-columns:1fr}
+  .mode{padding:8px 12px}.mode small{display:none}
+  .cta-row{flex-direction:column;align-items:stretch;max-width:340px;margin-left:auto;margin-right:auto}
+  .cta-row .btn{justify-content:center}
+  .dl .cta-row{margin-left:0}
+  .privacy{align-items:flex-start}
+  .dcard{padding:22px 20px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#" class="brand"><img src="public/logo.png" alt="">GIS Notes</a>
+    <nav class="nav-links" aria-label="Page">
+      <a href="#app">The app</a>
+      <a href="#models">Models</a>
+      <a href="#uses">Use cases</a>
+      <a href="#extend">Skills &amp; MCP</a>
+      <a href="#download">FAQ</a>
+    </nav>
+    <a href="https://github.com/jatingia/gis-notes-app/releases/latest/download/GIS-Audio-Notes-Setup.exe" class="btn btn-primary">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
+      Download<span class="hide-sm">&nbsp;for Windows</span>
+    </a>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <span class="pill in"><span class="new">NEW</span>GIS Notes now has an AI agent: the Code tab</span>
+    <h1 class="in d1">Capture every call.<br><span class="grad">Turn it into analysis.</span></h1>
+    <p class="lead in d2">GIS Notes is one desktop app for investors. Record meetings and keep company notes in <b style="color:var(--ink);font-weight:600">Notes</b>. Then switch to <b style="color:var(--ink);font-weight:600">Code</b>, where an AI agent works in your files and builds the Excel, Word or PowerPoint for you, with any model you like.</p>
+    <div class="cta-row in d3">
+      <a href="https://github.com/jatingia/gis-notes-app/releases/latest/download/GIS-Audio-Notes-Setup.exe" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+        <span class="lbl">Download GIS Notes<small>Free · Windows 10 and 11, 64-bit</small></span>
+      </a>
+      <a href="#app" class="btn btn-ghost">See how it works <span class="arr">→</span></a>
+    </div>
+    <div class="meta in d4">
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Runs on your computer</span>
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Notes work offline</span>
+      <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Your own API key or a local model</span>
+    </div>
+
+    <!-- Mode switch -->
+    <div class="modes in d4" role="tablist" aria-label="App tabs">
+      <button class="mode" role="tab" data-mode="notes" aria-selected="true">
+        <span class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+        <span><b>Notes</b><small>Record and write</small></span>
+      </button>
+      <button class="mode" role="tab" data-mode="code" aria-selected="false">
+        <span class="mi"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3"/></svg></span>
+        <span><b>Code</b><small>Let the AI do the work</small></span>
+      </button>
+    </div>
+
+    <!-- App mockup -->
+    <div class="shot in d4" aria-label="GIS Notes app preview">
+      <div class="titlebar">
+        <span class="tb-l"><img src="public/logo.png" alt="">GIS Notes</span>
+        <span class="ctrls" aria-hidden="true"><span>—</span><span>▢</span><span>✕</span></span>
+      </div>
+      <div class="app" id="app-mock" data-mode="notes">
+        <aside class="side">
+          <div class="hd"><img src="public/logo.png" alt=""><span class="only-notes">Notes</span><span class="only-code">Code</span></div>
+          <div class="seg">
+            <button data-mode="notes" class="on">Notes</button>
+            <button data-mode="code">&lt;/&gt; Code</button>
+          </div>
+          <div class="navitem only-notes">• Home</div>
+          <div class="navitem only-code">+ New chat</div>
+          <div class="only-code">
+            <div class="rec">Recents</div>
+            <div class="item on">Cement peers: Q2 margins</div>
+            <div class="item">Concall memo from my notes</div>
+            <div class="item">Roll Q1 deck to Q2</div>
+          </div>
+          <div class="status"><i></i><span class="only-notes">Online</span><span class="only-code">Ready</span></div>
+          <div class="user"><span class="av">JK</span><span><b>Your name</b><small>Settings</small></span></div>
+        </aside>
+
+        <!-- Notes screen -->
+        <div class="screen s-notes">
+          <div class="n-top">
+            <div><h4>Recent Notes</h4><p>6 notes · last edited today</p></div>
+            <span class="n-new">+ New Note</span>
+          </div>
+          <div class="n-search"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search notes, companies, #tags…</div>
+          <div class="n-filters"><span class="on">All 6</span><span>Company notes 3</span><span>Custom notes 3</span><span class="off">↓ Available offline 4</span></div>
+          <div class="n-grid">
+            <div class="ncard"><span class="kind"><i></i>Audio · 42 min</span><b>Q2 concall: management call</b><p>Questions on cost per ton, fuel mix and new capacity.</p><div class="foot"><span class="co">UltraTech Cement</span><span>Today</span></div></div>
+            <div class="ncard"><span class="kind"><i></i>Audio · 18 min</span><b>Plant visit, day 1</b><p>Walked the module line. Notes on staffing and the next phase.</p><div class="foot"><span class="tags"><span>#site-visit</span></span><span>Yesterday</span></div></div>
+            <div class="ncard"><span class="kind txt"><i></i>Text</span><b>Solar sector: my thesis</b><p>What has to go right, what can go wrong, and what to watch each quarter.</p><div class="foot"><span class="tags"><span>#thesis</span><span>#solar</span></span><span>28 Dec</span></div></div>
+            <div class="ncard"><span class="kind"><i></i>Audio · 25 min</span><b>Meeting with IR team</b><p>Follow-ups on guidance and the capex timeline.</p><div class="foot"><span class="co">Tata Power</span><span>27 Dec</span></div></div>
+            <div class="ncard"><span class="kind txt"><i></i>Text</span><b>Q3 watchlist</b><p>Names to track into results season, with the one number that matters for each.</p><div class="foot"><span class="tags"><span>#watchlist</span></span><span>24 Dec</span></div></div>
+            <div class="ncard"><span class="kind"><i></i>Audio · 9 min</span><b>Voice memo: cement trip</b><p>Dealer checks and pricing chatter from the field.</p><div class="foot"><span class="tags"><span>#channel-check</span></span><span>22 Dec</span></div></div>
+          </div>
+          <div class="recbar"><span class="dot"></span><span>Recording</span><span class="wv hide-sm" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="tm">02:14</span><span class="stop">Stop</span></div>
+        </div>
+
+        <!-- Code screen -->
+        <div class="screen s-code">
+          <div class="chat">
+            <div class="chat-top"><b>Cement peers: Q2 margins</b><span class="cost">₹3.10 · 29k tokens</span></div>
+            <div class="msgs">
+              <div class="bubble seq a1">Read the Q2 results PDFs in the results folder and build a peer table: revenue, volume, EBITDA per ton and margin, with YoY change. Add a chart.</div>
+              <div class="steps">
+                <div class="st seq a2"><span class="ic"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Read <code>results/*.pdf</code><span class="t">5 files</span></div>
+                <div class="st seq a2"><span class="ic"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Read <code>my_cement_notes.md</code><span class="t">2 pages</span></div>
+                <div class="st seq a3"><span class="ic"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Ran <code>python build_peer_table.py</code><span class="t">9 s</span></div>
+              </div>
+              <div class="approve seq a4">
+                <b>Allow the agent to write a file?</b><br>cement_peers_Q2.xlsx
+                <div class="row"><span class="ok">Allow</span><span>Always allow</span><span>Deny</span></div>
+              </div>
+              <div class="answer seq a5">
+                Done. The table covers 5 companies, with YoY formulas and a margin chart. One company gives volumes only in its presentation, so I took them from there and noted the page in <b>sources.md</b>.
+                <br><span class="file"><span class="ext x-xlsx">XLSX</span>cement_peers_Q2.xlsx</span>
+              </div>
+            </div>
+            <div class="composer">
+              <div class="ph">Reply…</div>
+              <div class="bar">
+                <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Cement research</span>
+                <span>Qwen4 35B-A3B ▾</span>
+                <span class="hide-sm">Accept edits ▾</span>
+                <span class="send" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></span>
+              </div>
+            </div>
+          </div>
+          <aside class="files">
+            <div class="fh">Files <span style="color:#99A;font-weight:400">✕</span></div>
+            <div class="lab">Workspace</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>.skills</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>.venv</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>work</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>results</div>
+            <div class="f"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>my_cement_notes.md</div>
+            <div class="f new seq a5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg><span class="nm">cement_peers_Q2.xlsx</span><span class="badge">NEW</span></div>
+            <div class="f new seq a5"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>sources.md<span class="badge">NEW</span></div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ONE APP, TWO TABS -->
+<section id="app">
+  <div class="wrap">
+    <div class="reveal" style="max-width:720px">
+      <div class="eyebrow">One app, two tabs</div>
+      <h2 class="h2">Write it down in Notes. Get it done in Code.</h2>
+      <p class="lead">No second app to install and nothing to copy between tools. Both tabs live in the same window, with the same sign-in.</p>
+    </div>
+    <div class="duo reveal">
+      <div class="dcard notes">
+        <div class="top">
+          <span class="ic" style="background:#EEF3FE;color:#2F5BD3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span>
+          <div><h3>Notes</h3><div class="sub">Capture everything you hear and think</div></div>
+        </div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F5BD3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Record concalls, meetings and site visits as audio notes</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F5BD3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Keep company notes and your own notes, with #tags</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F5BD3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Search across notes, companies and tags</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2F5BD3" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Keep notes available offline, in card or list view</li>
+        </ul>
+      </div>
+      <span class="joint"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg>One click</span>
+      <div class="dcard code">
+        <div class="top">
+          <span class="ic" style="background:#FDF2F1;color:var(--red)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></span>
+          <div><h3>Code</h3><div class="sub">An AI agent that works in your files</div></div>
+        </div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C3352F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Reads and writes Excel, Word, PowerPoint, PDF and CSV, with previews in the app</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C3352F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Runs Python in its own environment for numbers and charts</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C3352F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Follows your playbook with skills and slash commands, and reaches your data through MCP servers</li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C3352F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Asks before it acts: choose Manual, Accept edits or Auto</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="models">
+  <div class="wrap">
+    <div class="reveal" style="max-width:720px">
+      <div class="eyebrow">Your model, your choice</div>
+      <h2 class="h2">Bring any API key, or run fully offline</h2>
+      <p class="lead">Pick the model for the Code tab in Settings and change it any time. You pay the provider directly, and the app shows what each chat costs in rupees.</p>
+    </div>
+    <div class="prov">
+      <div class="pcard reveal">
+        <div class="ic" style="background:#EEF3FE;color:#2F5BD3"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M7.5 12h4l5-6M11.5 12l5 6"/></svg></div>
+        <h3>OpenRouter</h3>
+        <p>The default. One key for open models that handle tools well, at a low cost per task.</p>
+        <div class="chips"><span class="chip">Qwen</span><span class="chip">DeepSeek</span><span class="chip">Kimi</span><span class="chip">GLM</span><span class="chip">MiniMax</span></div>
+      </div>
+      <div class="pcard reveal">
+        <div class="ic" style="background:#FFF4E8;color:#9A5B13"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg></div>
+        <h3>Anthropic API</h3>
+        <p>Use Claude models with your own Anthropic key, for long filings and careful analysis.</p>
+        <div class="chips"><span class="chip">Claude</span></div>
+      </div>
+      <div class="pcard reveal">
+        <div class="ic" style="background:#F4F0FB;color:#6A3FB5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 20.5 7.5v9L12 21.5 3.5 16.5v-9z"/><path d="M12 12 20.5 7.5M12 12v9.5M12 12 3.5 7.5"/></svg></div>
+        <h3>OpenAI API</h3>
+        <p>Use GPT models with your own OpenAI key. Same app, same workspace.</p>
+        <div class="chips"><span class="chip">GPT</span></div>
+      </div>
+      <div class="pcard local reveal">
+        <span class="flag">Fully offline</span>
+        <div class="ic" style="background:#fff;color:var(--green);border:1px solid #CDE7D5"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+        <h3>Local model</h3>
+        <p>Run a model on your own machine. Nothing leaves your computer, and there is no cost per task.</p>
+        <div class="chips"><span class="chip">Ollama</span><span class="chip">LM Studio</span><span class="chip">llama.cpp</span><span class="chip">vLLM</span></div>
+      </div>
+    </div>
+    <div class="privacy reveal">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>
+      <span><b>We don't run a server in the middle.</b> The Code tab works in the folder you choose. The only things it talks to are the model provider you picked and any data sources you add.</span>
+    </div>
+  </div>
+</section>
+
+<!-- USE CASES -->
+<section id="uses">
+  <div class="wrap">
+    <div class="reveal" style="max-width:720px">
+      <div class="eyebrow">Built for investors</div>
+      <h2 class="h2">Hand off the work that eats your evenings</h2>
+      <p class="lead">Ask in plain English. The agent shows each step it takes and gives you real files you can open, check and send.</p>
+    </div>
+    <div class="uc reveal">
+      <div class="uc-tabs" role="tablist" aria-label="Use cases">
+        <button class="uc-tab" role="tab" aria-selected="true" data-i="0"><b>Roll a deck to the new quarter</b><span>Carry last quarter's investor deck forward with new numbers.</span></button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-i="1"><b>Build a model from filings</b><span>Turn results PDFs into a clean, formula-driven Excel sheet.</span></button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-i="2"><b>Read a stack of concalls</b><span>Track what management promised against what they delivered.</span></button>
+        <button class="uc-tab" role="tab" aria-selected="false" data-i="3"><b>Compare peers with GIS data</b><span>Pull Go India Stocks data into one table for a peer set.</span></button>
+      </div>
+      <div class="uc-panel" role="tabpanel" aria-live="polite">
+        <div class="k">You ask</div>
+        <div class="uc-prompt" id="ucPrompt"></div>
+        <div class="k">The agent does</div>
+        <ul class="uc-list" id="ucSteps"></ul>
+        <div class="k">You get</div>
+        <div class="uc-out" id="ucOut"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MAKE IT YOURS -->
+<section id="extend">
+  <div class="wrap">
+    <div class="reveal" style="max-width:740px">
+      <div class="eyebrow">Make it yours</div>
+      <h2 class="h2">Teach it your process. Plug in your data.</h2>
+      <p class="lead">Every analyst works differently. Skills, slash commands and MCP servers let the Code tab follow your playbook and reach your own sources.</p>
+    </div>
+    <div class="ext3">
+      <!-- Skills -->
+      <div class="xcard reveal">
+        <div class="ui">
+          <div class="mini">
+            <div class="mhead"><span>Skills</span><span>On</span></div>
+            <div class="mrow"><span class="nm"><b>Go India Stocks skills</b><small>Kept up to date for you</small></span><span class="tg"></span></div>
+            <div class="mrow"><span class="nm"><b>quarterly-deck-update</b><small>Roll an investor deck to the new quarter</small></span><span class="tg"></span></div>
+            <div class="mrow"><span class="nm"><b>my-result-memo</b><small>My format for a results note</small></span><span class="tg"></span></div>
+            <div class="mrow"><span class="nm"><b>old-screen-rules</b><small>Last year's screening steps</small></span><span class="tg off"></span></div>
+          </div>
+        </div>
+        <div class="body">
+          <h3>Skills</h3>
+          <p>A skill is a saved playbook with steps, scripts and templates. The agent loads one when a task needs it. Go India Stocks skills come built in, and the Python libraries they need install by themselves.</p>
+          <div class="say">“Save what we just did as a skill called my-result-memo.”</div>
+        </div>
+      </div>
+      <!-- Commands -->
+      <div class="xcard reveal">
+        <div class="ui">
+          <div class="mini">
+            <div class="slash">/res</div>
+            <div class="cmd hl"><code>/result-note</code><span class="d">&lt;company&gt; &lt;quarter&gt;</span><span class="src you">YOURS</span></div>
+            <div class="cmd"><code>/peer-table</code><span class="d">&lt;sector&gt;</span><span class="src you">YOURS</span></div>
+            <div class="cmd"><code>/quarterly-deck-update</code><span class="d"></span><span class="src sk">SKILL</span></div>
+            <div class="cmd"><code>/undo</code><span class="d">Undo the last message and its file changes</span><span class="src bi">APP</span></div>
+            <div class="cmd"><code>/compact</code><span class="d">Summarise the chat to free up room</span><span class="src bi">APP</span></div>
+          </div>
+        </div>
+        <div class="body">
+          <h3>Slash commands</h3>
+          <p>Save a prompt you type every quarter as a command with blanks to fill in. Type <b style="color:var(--ink);font-weight:600">/</b> to pick it. Skills show up there too, next to built-ins such as /undo, /model and /mode.</p>
+          <div class="say">/result-note Ambuja Q2FY27</div>
+        </div>
+      </div>
+      <!-- MCP -->
+      <div class="xcard reveal">
+        <div class="ui">
+          <div class="mini">
+            <div class="mhead"><span>MCP servers</span><span>Tool calls</span></div>
+            <div class="mrow"><span class="nm"><b>internal-research-db</b><small>Local command</small></span><span class="pill3"><span class="on">Ask</span><span>Auto</span><span>Off</span></span></div>
+            <div class="mrow"><span class="nm"><b>price-feed</b><small>mcp.yourfirm.com</small></span><span class="pill3"><span>Ask</span><span class="on">Auto</span><span>Off</span></span></div>
+            <div class="mrow"><span class="nm"><b>&nbsp;&nbsp;↳ delete_rows</b><small>One tool of price-feed</small></span><span class="pill3"><span>Ask</span><span>Auto</span><span class="on">Off</span></span></div>
+          </div>
+        </div>
+        <div class="body">
+          <h3>MCP servers</h3>
+          <p>Connect any MCP server, either a program on your computer or a URL. The agent can then use your firm's database, a data vendor or an internal tool. You decide, per server or per tool, whether it asks first, runs on its own, or stays off.</p>
+          <div class="say">“Pull last quarter's numbers from our research DB and add them to the table.”</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="also reveal">
+      <div class="al"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 6h3a3 3 0 0 1 3 3v0M8.5 18h3a3 3 0 0 0 3-3v0"/></svg>Sub-agents and background jobs</b><p>Big jobs split across helpers. Long scripts run in the background while you keep chatting.</p></div>
+      <div class="al"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Forms, not back-and-forth</b><p>When it needs details, it shows one form with real dropdowns instead of asking one question at a time.</p></div>
+      <div class="al"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Undo and long chats</b><p>/undo takes back a message and its file changes. Long chats summarise themselves so they keep going.</p></div>
+      <div class="al"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Report Studio <span class="soon">Soon</span></b><p>“Create a Result Update report for Punjab National Bank.” You get a finished .docx from our templates.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD + FAQ -->
+<div class="dl" id="download">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow" style="color:#F08A84">Get started in minutes</div>
+      <h2 style="margin-top:12px">Download GIS Notes</h2>
+      <p class="lead">One installer gives you Notes, audio recording and the Code tab.</p>
+      <div class="cta-row">
+        <a href="https://github.com/jatingia/gis-notes-app/releases/latest/download/GIS-Audio-Notes-Setup.exe" class="btn btn-white">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
+          <span class="lbl">Download for Windows<small>.exe installer · 64-bit</small></span>
+        </a>
+      </div>
+      <div class="osrow"><span>Windows 10 / 11</span><span>macOS: coming soon</span></div>
+      <ol class="steps3">
+        <li>Install GIS Notes and sign in with your Go India Stocks account.</li>
+        <li>Start recording and writing in Notes right away.</li>
+        <li>When you want the agent, open the Code tab, pick a folder and add an API key or a local model.</li>
+      </ol>
+    </div>
+    <div class="faq">
+      <div class="faq-h">Questions</div>
+      <details open><summary>Do I have to use the AI part?</summary><p>No. Notes works on its own. The Code tab is there when you want it, and it does nothing until you add a model.</p></details>
+      <details><summary>Do my files get uploaded anywhere?</summary><p>No. Files stay in the folder you choose. With a cloud model, the parts the agent reads go to that provider to get an answer. With a local model, nothing leaves your computer.</p></details>
+      <details><summary>What does it cost?</summary><p>The app is free to download. For the Code tab, you pay your model provider for what you use, and the app shows each chat's cost in rupees. A local model costs nothing per task.</p></details>
+      <details><summary>Can it use my firm's own data?</summary><p>Yes. Add your database or data vendor as an MCP server in Settings. You choose, per tool, whether the agent asks first, runs it on its own, or never uses it.</p></details>
+      <details><summary>Do I need a powerful computer?</summary><p>Not for Notes or a cloud model; a normal Windows laptop works. To run a local model, you need enough RAM, and a GPU helps for larger models.</p></details>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <a href="#" class="brand"><img src="public/logoWithText.png" alt="Go India Stocks"></a>
+    <nav><a href="#" class="fake">Privacy</a><a href="#" class="fake">Terms</a><a href="#" class="fake">Support</a></nav>
+    <span>© 2026 Go India Stocks</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status">Coming soon</div>
+
+<script>
+// Links not ready yet (class "fake"): do nothing except show a small note.
+const toast = document.getElementById('toast');
+let tt;
+document.querySelectorAll('a.fake').forEach(a => a.addEventListener('click', e => {
+  e.preventDefault();
+  toast.classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 1600);
+}));
+
+// Nav border on scroll
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 8), { passive: true });
+
+// Notes / Code switch: the big tabs above the mockup and the switch inside it.
+// It flips on its own until someone clicks.
+const mock = document.getElementById('app-mock');
+const modeBtns = document.querySelectorAll('[data-mode]:not(#app-mock)');
+let auto = setInterval(() => setMode(mock.dataset.mode === 'notes' ? 'code' : 'notes'), 7000);
+function setMode(m) {
+  mock.dataset.mode = m;
+  document.querySelectorAll('.mode').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m));
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+}
+modeBtns.forEach(b => b.addEventListener('click', () => { clearInterval(auto); setMode(b.dataset.mode); }));
+
+// Use-case tabs
+const tick = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const USES = [
+  { p: 'Update the Q1 investor deck to Q2 using the new data sheet. Keep the layout and flag anything that does not match.',
+    s: ['Reads the old deck and the new data sheet', 'Updates every chart, table and number on the slides', 'Checks the new numbers against the slide notes', 'Asks before it saves the new deck'],
+    o: [['pptx', 'Q2 investor deck.pptx'], ['md', 'checks.md']] },
+  { p: 'From these four quarterly results PDFs, build a P&L and balance sheet model with YoY and QoQ growth and key ratios.',
+    s: ['Pulls the tables out of each PDF', 'Lines up line items across the quarters', 'Writes the growth and ratio columns as Excel formulas', 'Marks every number with the page it came from'],
+    o: [['xlsx', 'model.xlsx'], ['csv', 'raw_tables.csv']] },
+  { p: 'Read the last six concall transcripts. What did management guide on margins and capex, and did they deliver?',
+    s: ['Reads every transcript, including the Q&A', 'Pulls out each guidance statement with its quarter', 'Matches guidance with the reported numbers', 'Writes a short memo with quotes'],
+    o: [['docx', 'guidance_tracker.docx'], ['xlsx', 'guidance_vs_actual.xlsx']] },
+  { p: 'Compare the five largest solar module makers on revenue growth, EBITDA margin, order book and FII holding.',
+    s: ['Uses the Go India Stocks skills to fetch the data', 'Builds one peer table on the same fiscal calendar', 'Adds charts in Go India Stocks brand colours', 'Writes a one-page summary'],
+    o: [['xlsx', 'solar_peers.xlsx'], ['pptx', 'peer_snapshot.pptx']] },
+];
+const tabs = document.querySelectorAll('.uc-tab');
+function showUse(i) {
+  const u = USES[i];
+  tabs.forEach((t, j) => t.setAttribute('aria-selected', j === i));
+  document.getElementById('ucPrompt').textContent = '“' + u.p + '”';
+  document.getElementById('ucSteps').innerHTML = u.s.map(x => `<li>${tick}<span>${x}</span></li>`).join('');
+  document.getElementById('ucOut').innerHTML = u.o.map(([e, n]) => `<span><span class="ext x-${e}">${e.toUpperCase()}</span>${n}</span>`).join('');
+}
+tabs.forEach(t => t.addEventListener('click', () => showUse(+t.dataset.i)));
+showUse(0);
+</script>
+</body>
+</html>
